@@ -31,7 +31,7 @@ import (
 	"github.com/scanoss/scanoss.go/pkg/scanoss"
 )
 
-// legacyScanPath is the suffix scanoss-py scan URLs carried. The v3 client appends its own
+// legacyScanPath is the suffix legacy scan URLs carried. The v3 client appends its own
 // /v3/... paths to the host, so a saved legacy URL has to be cut back to the host.
 const legacyScanPath = "/scan/direct"
 

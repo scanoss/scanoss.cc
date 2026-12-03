@@ -26,9 +26,9 @@
 
 - [x] T1. Add SDK dependency, `internal/scanossclient` (client from config, URL normalisation), default URL to api.scanoss.com.
 - [x] T2. Results reader: detect raw v3 inventory, convert to `[]entities.Result` (pure function, table tests); legacy path untouched.
-- [ ] T3. API service and file repository on SDK v3 (search, licenses, file contents), mapped onto existing DTOs.
-- [ ] T4. Scan service on `scanpipeline.Run`: args parsed via the `ScanArguments` table, progress → events, abort via context; delete Python impl; wire main.go, cmd/scan.go, frontend binding.
-- [ ] T5. Docs (README, CHANGELOG) and end-to-end verification (`go vet`, `go test`, `wails build` or `go build`, frontend typecheck).
+- [x] T3. API service and file repository on SDK v3 (search, licenses, file contents), mapped onto existing DTOs.
+- [x] T4. Scan service on `scanpipeline.Run`: args parsed via the `ScanArguments` table, progress → events, abort via context; delete Python impl; wire main.go, cmd/scan.go, frontend binding.
+- [x] T5. Docs (README, CHANGELOG) and end-to-end verification (`go vet`, `go test`, `wails build` or `go build`, frontend typecheck).
 
 ## Acceptance
 
@@ -41,3 +41,12 @@
 
 - T1 commit 0362144. `go test ./internal/scanossclient/` ok (TestNormalizeAPIURL).
 - T2 commit 7294966. `go test ./backend/repository/...` ok (TestIsRawInventory, TestResultsFromInventory*, TestParseScanResults). v3 `declared` license maps to legacy `component_declared` so license ordering keeps working.
+- T3 commit 33381cd. Staged tree built and passed `go test -tags=unit ./...` in an isolated worktree before commit.
+- T4 commit 0df3f06. `go build`, `go vet -tags=unit`, `go test -tags=unit ./...` ok; frontend `tsc --noEmit` ok. Real binary scanned a 2-file project against a fake v3 server (POST /v3/wfp/scan, GET poll, POST /v3/licenses) and wrote a v3 2.1 document; `parseRawInventory` reads it back to snippet `src/inflate.c` 2-6 / file `src/zutil.h`, purl pkg:github/madler/zlib, license Zlib.
+- T5: README scan section and CHANGELOG. README examples previously used `scan --input/--key/--apiurl`, which the scan subcommand never had; corrected.
+- Not verified: `wails build` (no Wails CLI run), a scan against the live api.scanoss.com (needs a key), the scan dialog in the running desktop app.
+- Remaining `scanoss-py` mentions are comments describing the legacy results format the reader still accepts.
+
+## Next step
+
+User: review commits, push, open PR (forecast above ~400 lines, so pick single PR or a chain).

@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Scanning runs in-process with the SCANOSS Go SDK (`scanoss.go`) and no longer requires Python or `scanoss-py`
+- Component search, license and file contents requests use the SCANOSS v3 API
+- Scan results are written in the v3 inventory format; legacy `results.json` files still open
+- Default API URL is `https://api.scanoss.com`
+### Removed
+- Scan flags that only applied to `scanoss-py`: WFP, stdin and files scan modes, dependency scanning, `--identify`, `--ignore`, `--format`, `--flags`, `--post-size`, `--trace`, `--quiet`. Supported flags: `--output`, `--threads`, `--timeout`, `--retry`, `--settings`, `--skip-settings-file`, `--debug`
 ### Security
 - Upgraded `golang.org/x/crypto` to v0.53.0, `golang.org/x/net` to v0.56.0, `github.com/go-git/go-git/v5` to v5.19.2 and `github.com/labstack/echo/v4` to v4.15.3 to fix open Dependabot security advisories
 

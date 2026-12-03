@@ -22,7 +22,7 @@
  */
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CircleStop, ExternalLink, Folder, Loader2 } from 'lucide-react';
+import { Check, CircleStop, Folder, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -36,9 +36,8 @@ import useConfigStore from '@/stores/useConfigStore';
 
 import { GetScanRoot, JoinPaths, SelectDirectory } from '../../wailsjs/go/main/App';
 import { entities } from '../../wailsjs/go/models';
-import { AbortScan, GetScanArgs, ScanStream } from '../../wailsjs/go/service/ScanServicePythonImpl';
+import { AbortScan, GetScanArgs, ScanStream } from '../../wailsjs/go/service/ScanServiceSdkImpl';
 import { EventsOn } from '../../wailsjs/runtime/runtime';
-import Link from './Link';
 import ScanOption from './ScanOption';
 import TerminalOutput from './TerminalOutput';
 import { useToast } from './ui/use-toast';
@@ -259,6 +258,10 @@ export default function ScanDialog({ open, onOpenChange }: ScanDialogProps) {
 
   const isScanning = scanStatus === 'scanning';
   const coreOptions = scanArgs.filter((arg) => arg.IsCore);
+  const advancedFlags = scanArgs
+    .filter((arg) => !arg.IsCore)
+    .map((arg) => `--${arg.Name}`)
+    .join(', ');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -304,17 +307,11 @@ export default function ScanDialog({ open, onOpenChange }: ScanDialogProps) {
               id="advanced-options"
               value={advancedScanArgs.join(' ')}
               onChange={(e) => setAdvancedScanArgs(e.target.value.split(' '))}
-              placeholder="e.g. --timeout 500 --skip-settings-file --dependencies"
+              placeholder="e.g. --timeout 300 --retry 3 --skip-settings-file"
               className="text-sm"
             />
             <p className="text-xs text-muted-foreground">
-              You can add advanced options here. These will be passed to the scan command as is.
-              <Link to="https://scanoss.readthedocs.io/projects/scanoss-py/en/latest/#commands-and-arguments">
-                <div className="inline-flex items-center">
-                  View documentation
-                  <ExternalLink className="ml-1 h-3 w-3" />
-                </div>
-              </Link>
+              You can add advanced options here. Supported: {advancedFlags}.
             </p>
           </div>
         </div>

@@ -24,9 +24,7 @@
 package cmd
 
 import (
-	"fmt"
 	"os"
-	"strings"
 
 	"github.com/scanoss/scanoss.cc/backend/entities"
 	"github.com/scanoss/scanoss.cc/backend/service"
@@ -35,82 +33,35 @@ import (
 
 func NewScanCmd(scanService service.ScanService) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "scan [scanDirPath]",
+		Use:   "scan <scanDirPath>",
 		Short: "Run a scan on the specified folder",
-		Args: func(cmd *cobra.Command, args []string) error {
-			filesFlag := cmd.Flag("files")
-			// If no files are specified and no folder is specified, return an error
-			if filesFlag == nil || !filesFlag.Changed && len(args) == 0 {
-				return fmt.Errorf("you must specify a folder to scan")
-			}
-			return nil
-		},
+		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := scanService.CheckDependencies(); err != nil {
-				return err
-			}
-
-			scanOptions := make([]string, 0)
-			scanOptions = append(scanOptions, "--quiet")
-
-			var scanDirPath string
-
-			// Check if the folder path is specified as an argument
-			// Could be that the user specifies only --files flag (e.g scan --files file1.go file2.go)
-			if len(args) == 1 && args[0] != "" {
-				scanDirPath = args[0]
-				scanOptions = append(scanOptions, scanDirPath)
-			}
-
-			for _, arg := range entities.ScanArguments {
-				flag := cmd.Flag(arg.Name)
-				if flag == nil || !flag.Changed {
-					continue
-				}
-
-				switch arg.Type {
-				case "string":
-					scanOptions = append(scanOptions, fmt.Sprintf("--%s", arg.Name), flag.Value.String())
-				case "stringSlice":
-					values, err := cmd.Flags().GetStringSlice(arg.Name)
-					if err != nil {
-						return fmt.Errorf("an error occurred with argument %s: %w", arg.Name, err)
-					}
-					commaSeparatedValues := strings.Join(values, ",")
-					scanOptions = append(scanOptions, fmt.Sprintf("--%s", arg.Name), commaSeparatedValues)
-				case "int":
-					scanOptions = append(scanOptions, fmt.Sprintf("--%s", arg.Name), flag.Value.String())
-				case "bool":
-					if flag.Value.String() == "true" {
-						scanOptions = append(scanOptions, fmt.Sprintf("--%s", arg.Name))
-					}
-				}
-			}
-
-			return scanService.Scan(scanOptions)
+			cmd.SilenceUsage = true
+			cmd.SilenceErrors = true // main prints the returned error
+			return scanService.Scan(scanArgs(cmd, args[0]))
 		},
 	}
 
-	for _, arg := range entities.ScanArguments {
-		switch arg.Type {
-		case "string":
-			cmd.Flags().StringP(arg.Name, arg.Shorthand, arg.Default.(string), arg.Usage)
-		case "stringSlice":
-			cmd.Flags().StringSliceP(arg.Name, arg.Shorthand, arg.Default.([]string), arg.Usage)
-		case "int":
-			cmd.Flags().IntP(arg.Name, arg.Shorthand, arg.Default.(int), arg.Usage)
-		case "bool":
-			cmd.Flags().BoolP(arg.Name, arg.Shorthand, arg.Default.(bool), arg.Usage)
-		}
-	}
-
+	service.AddScanFlags(cmd.Flags())
 	setupHelpCommand(cmd)
 	return cmd
 }
 
+// scanArgs re-encodes the flags the user set as the CLI-style arguments the scan service parses.
+// The folder goes after "--" so a path that starts with a dash is not read as a flag.
+func scanArgs(cmd *cobra.Command, scanDirPath string) []string {
+	args := make([]string, 0, len(entities.ScanArguments)+2)
+	for _, arg := range entities.ScanArguments {
+		if flag := cmd.Flags().Lookup(arg.Name); flag != nil && flag.Changed {
+			args = append(args, "--"+arg.Name+"="+flag.Value.String())
+		}
+	}
+	return append(args, "--", scanDirPath)
+}
+
 func init() {
-	service := service.NewScanServicePythonImpl()
-	scanCmd := NewScanCmd(service)
+	scanCmd := NewScanCmd(service.NewScanServiceSdkImpl())
 
 	// This is a workaround to prevent the scan command opening the code compare when running tests
 	if os.Getenv("GO_TEST") != "true" {

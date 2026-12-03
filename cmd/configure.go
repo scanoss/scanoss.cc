@@ -29,6 +29,7 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/scanoss/scanoss.cc/internal/config"
+	"github.com/scanoss/scanoss.cc/internal/scanossclient"
 	"github.com/spf13/cobra"
 )
 
@@ -53,6 +54,10 @@ var configureCmd = &cobra.Command{
 		}
 
 		if apiUrl != "" {
+			if err := scanossclient.ValidateAPIURL(apiUrl); err != nil {
+				log.Error().Err(err).Msg("Unsupported API URL")
+				os.Exit(1)
+			}
 			if err := cfg.SetApiUrl(apiUrl); err != nil {
 				log.Error().Err(err).Msg("Error saving API URL")
 				os.Exit(1)
@@ -68,8 +73,8 @@ var configureCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(configureCmd)
 
-	configureCmd.Flags().StringVarP(&apiKey, "key", "k", "", "SCANOSS API Key token (optional - not required for default OSSKB URL)")
-	configureCmd.Flags().StringVarP(&apiUrl, "apiUrl", "u", "", "SCANOSS API URL (optional - default: https://api.osskb.org)")
+	configureCmd.Flags().StringVarP(&apiKey, "key", "k", "", "SCANOSS API Key token (optional)")
+	configureCmd.Flags().StringVarP(&apiUrl, "apiUrl", "u", "", "SCANOSS API URL (optional - default: https://api.scanoss.com)")
 
 	setupHelpCommand(configureCmd)
 }

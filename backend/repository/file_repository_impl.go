@@ -24,14 +24,15 @@
 package repository
 
 import (
+	"context"
 	"fmt"
-	"net/http"
 	"os"
 	"path/filepath"
 
 	"github.com/scanoss/scanoss.cc/backend/entities"
 	"github.com/scanoss/scanoss.cc/internal/config"
-	"github.com/scanoss/scanoss.cc/internal/fetch"
+	"github.com/scanoss/scanoss.cc/internal/scanossclient"
+	"github.com/scanoss/scanoss.go/pkg/scanoss"
 )
 
 type FileRepositoryImpl struct{}
@@ -54,25 +55,12 @@ func (r *FileRepositoryImpl) ReadLocalFile(path string) (entities.File, error) {
 }
 
 func (r *FileRepositoryImpl) ReadRemoteFileByMD5(path string, md5 string) (entities.File, error) {
-	cfg := config.GetInstance()
-
-	baseURL := cfg.GetApiUrl()
-	token := cfg.GetApiToken()
-
-	url := fmt.Sprintf("%s/file_contents/%s", baseURL, md5)
-
-	headers := make(map[string]string)
-	if token != "" {
-		headers["X-Session"] = token
-		headers["X-API-Key"] = token
+	client, err := scanossclient.New(scanoss.Config{})
+	if err != nil {
+		return entities.File{}, fmt.Errorf("failed to create SCANOSS client: %w", err)
 	}
 
-	options := fetch.Options{
-		Method:  http.MethodGet,
-		Headers: headers,
-	}
-
-	body, err := fetch.Text(url, options)
+	body, err := client.Contents.File(context.Background(), md5, 0, 0)
 	if err != nil {
 		return entities.File{}, fmt.Errorf("failed to fetch file content: %w", err)
 	}
@@ -82,7 +70,7 @@ func (r *FileRepositoryImpl) ReadRemoteFileByMD5(path string, md5 string) (entit
 		return entities.File{}, fmt.Errorf("failed to get current working directory: %w", err)
 	}
 
-	return *entities.NewFile(basePath, path, []byte(body)), nil
+	return *entities.NewFile(basePath, path, body), nil
 }
 
 func (r *FileRepositoryImpl) GetComponentByFilePath(filePath string) (entities.Component, error) {

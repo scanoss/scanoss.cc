@@ -1,6 +1,8 @@
+//go:build unit
+
 // SPDX-License-Identifier: MIT
 /*
- * Copyright (C) 2018-2024 SCANOSS.COM
+ * Copyright (C) 2026 SCANOSS.COM
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -21,55 +23,35 @@
  * SOFTWARE.
  */
 
-package fetch
+package repository
 
 import (
-	"bytes"
-	"io"
 	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	internal_test "github.com/scanoss/scanoss.cc/internal"
+	"github.com/scanoss/scanoss.cc/internal/config"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-type Options struct {
-	Method  string
-	Headers map[string]string
-	Body    []byte
-}
+func TestReadRemoteFileByMD5UsesV3FileContents(t *testing.T) {
+	cleanup := internal_test.InitializeTestEnvironment(t)
+	defer cleanup()
 
-// Fetch is a helper function that mimics the fetch API in JavaScript.
-func Fetch(url string, options Options) (*http.Response, error) {
-	// Set default method to GET if not provided
-	if options.Method == "" {
-		options.Method = http.MethodGet
-	}
+	var path, key string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path, key = r.URL.Path, r.Header.Get("x-api-key")
+		_, _ = w.Write([]byte("int main() {}\n"))
+	}))
+	defer srv.Close()
+	_ = config.GetInstance().SetApiUrl(srv.URL)
+	_ = config.GetInstance().SetApiToken("test-key")
 
-	// Create a new HTTP request
-	req, err := http.NewRequest(options.Method, url, bytes.NewBuffer(options.Body))
-	if err != nil {
-		return nil, err
-	}
-
-	// Add headers to the request
-	for key, value := range options.Headers {
-		req.Header.Set(key, value)
-	}
-
-	// Execute the HTTP request
-	client := &http.Client{}
-	return client.Do(req)
-}
-
-// FetchText is a convenience function to get the response body as a string.
-func Text(url string, options Options) (string, error) {
-	resp, err := Fetch(url, options)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", err
-	}
-
-	return string(body), nil
+	file, err := NewFileRepositoryImpl().ReadRemoteFileByMD5("src/main.c", "4f2a9c1d")
+	require.NoError(t, err)
+	assert.Equal(t, "/v3/file-contents/4f2a9c1d", path)
+	assert.Equal(t, "test-key", key)
+	assert.Equal(t, []byte("int main() {}\n"), file.GetContent())
 }

@@ -88,17 +88,14 @@ func run() error {
 	componentMapper := mappers.NewComponentMapper()
 
 	// Services
-	scanossApiService, err := service.NewScanossApiServiceHttpImpl()
-	if err != nil {
-		return fmt.Errorf("error initializing scanoss api service: %v", err)
-	}
+	scanossApiService := service.NewScanossApiServiceImpl()
 	componentService := service.NewComponentServiceImpl(componentRepository, scanossSettingsRepository, resultRepository, scanossApiService, componentMapper)
 	fileService := service.NewFileService(fileRepository, componentRepository)
 	keyboardService := service.NewKeyboardServiceInMemoryImpl()
 	resultService := service.NewResultServiceImpl(resultRepository, resultMapper)
 	scanossSettingsService := service.NewScanossSettingsServiceImpl(scanossSettingsRepository)
 	licenseService := service.NewLicenseServiceImpl(licenseRepository, scanossApiService)
-	scanService := service.NewScanServicePythonImpl()
+	scanService := service.NewScanServiceSdkImpl()
 	treeService := service.NewTreeServiceImpl(resultService, scanossSettingsRepository)
 
 	// Create application with options

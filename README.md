@@ -117,8 +117,8 @@ For complete uninstall instructions for all platforms, see [INSTALLATION.md](INS
 | **scan-root**  | Scanned folder                                                              | $WORKDIR |
 | **input**      | Path to results.json file of the scanned project                            | $WORKDIR/.scanoss/results.json |
 | **config**     | Path to configuration file                                                  | $HOME/.scanoss/scanoss-cc-settings.json |
-| **apiUrl**     | SCANOSS API URL                                                             | https://api.osskb.org |
-| **key**        | SCANOSS API Key token (not required for default OSSKB URL)                  | - |
+| **apiUrl**     | SCANOSS API URL                                                             | https://api.scanoss.com |
+| **key**        | SCANOSS API Key token                                                       | - |
 | **debug**      | Enable debug mode                                                           | false |
 
 ### Example Commands
@@ -134,11 +134,17 @@ scanoss-cc --scan-root /path/to/scanned/project --input /path/to/results.json
 scanoss-cc scan /path/to/project
 
 # Scan with custom results path
-scanoss-cc scan --input /path/to/results.json
+scanoss-cc scan /path/to/project -o /path/to/results.json
 
-# Scan current directory with multiple parameters
-scanoss-cc scan . --key $SCANOSS_API_KEY --apiurl $SCANOSS_API_URL --debug
+# Scan current directory with an API key from the environment
+SCANOSS_API_KEY=<key> scanoss-cc scan . --debug
 ```
+
+### Scanning
+
+`scanoss-cc scan` and the scan dialog run the scan in-process with the [SCANOSS Go SDK](https://github.com/scanoss/scanoss.go) against the SCANOSS v3 API. Python and `scanoss-py` are not needed. The API URL and key come from the Code Compare configuration (`scanoss-cc configure`, or the `SCANOSS_SCAN_URL` and `SCANOSS_API_KEY` environment variables). Run `scanoss-cc scan --help` for the supported flags. OSSKB (`api.osskb.org`) does not serve the v3 API and is rejected; use `https://api.scanoss.com` (or your own v3 endpoint) with an API key.
+
+Results are written in the v3 inventory format. Code Compare also still opens `results.json` files produced by `scanoss-py`.
 
 ## Development
 

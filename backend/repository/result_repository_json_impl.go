@@ -123,6 +123,15 @@ func (r *ResultRepositoryJsonImpl) refreshCache() error {
 }
 
 func (r *ResultRepositoryJsonImpl) parseScanResults(resultByte []byte) ([]entities.Result, error) {
+	if isRawInventory(resultByte) {
+		results, err := parseRawInventory(resultByte)
+		if err != nil {
+			log.Error().Err(err).Msg("Error parsing scan results")
+			return []entities.Result{}, err
+		}
+		return results, nil
+	}
+
 	var intermediateMap map[string][]entities.Component
 	err := json.Unmarshal(resultByte, &intermediateMap)
 	if err != nil {

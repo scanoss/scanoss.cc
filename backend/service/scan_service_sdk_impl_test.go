@@ -33,6 +33,7 @@ import (
 
 	internal_test "github.com/scanoss/scanoss.cc/internal"
 	"github.com/scanoss/scanoss.cc/internal/config"
+	"github.com/scanoss/scanoss.cc/internal/scanossclient"
 	"github.com/scanoss/scanoss.go/pkg/sbom"
 	"github.com/scanoss/scanoss.go/pkg/settings"
 	"github.com/stretchr/testify/assert"
@@ -80,6 +81,16 @@ func TestScanFailsFastWithoutAPIKey(t *testing.T) {
 	s := NewScanServiceSdkImpl()
 	assert.ErrorIs(t, s.ScanStream([]string{t.TempDir()}), errScanKeyNotFound)
 	assert.ErrorIs(t, s.Scan([]string{t.TempDir()}), errScanKeyNotFound)
+}
+
+func TestScanRejectsOSSKBBeforeKeyCheck(t *testing.T) {
+	cleanup := internal_test.InitializeTestEnvironment(t)
+	defer cleanup()
+	_ = config.GetInstance().SetApiToken("")
+	_ = config.GetInstance().SetApiUrl("https://api.osskb.org")
+
+	err := NewScanServiceSdkImpl().ScanStream([]string{t.TempDir()})
+	assert.ErrorIs(t, err, scanossclient.ErrOSSKBUnsupported)
 }
 
 func TestScanRejectsUnknownFlagBeforeScanning(t *testing.T) {

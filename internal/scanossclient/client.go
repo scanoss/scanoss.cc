@@ -24,6 +24,9 @@
 package scanossclient
 
 import (
+	"errors"
+	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/scanoss/scanoss.cc/backend/entities"
@@ -39,12 +42,32 @@ const legacyScanPath = "/scan/direct"
 // overrides carries per-call tuning (timeouts, retries, workers); its APIURL and APIKey are ignored.
 func New(overrides scanoss.Config) (*scanoss.Client, error) {
 	cfg := config.GetInstance()
+	if err := ValidateAPIURL(cfg.GetApiUrl()); err != nil {
+		return nil, err
+	}
 	overrides.APIURL = NormalizeAPIURL(cfg.GetApiUrl())
 	overrides.APIKey = cfg.GetApiToken()
 	if overrides.UserAgent == "" {
 		overrides.UserAgent = userAgent()
 	}
 	return scanoss.New(overrides)
+}
+
+// ErrOSSKBUnsupported is returned for an OSSKB URL: OSSKB serves only the legacy API, not v3.
+var ErrOSSKBUnsupported = errors.New("OSSKB (osskb.org) does not support the SCANOSS v3 API")
+
+// ValidateAPIURL rejects API URLs the v3 client cannot talk to.
+func ValidateAPIURL(raw string) error {
+	u, err := url.Parse(NormalizeAPIURL(raw))
+	if err != nil {
+		return fmt.Errorf("invalid SCANOSS API URL %q: %w", raw, err)
+	}
+	host := strings.ToLower(u.Hostname())
+	if host == "osskb.org" || strings.HasSuffix(host, ".osskb.org") {
+		return fmt.Errorf("%w (API URL: %s). Set a v3 API URL and key with `scanoss-cc configure --apiUrl %s --key <key>`",
+			ErrOSSKBUnsupported, raw, config.DefaultAPIURL)
+	}
+	return nil
 }
 
 // NormalizeAPIURL reduces a configured API URL to the base the v3 client expects.

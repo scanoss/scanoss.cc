@@ -35,6 +35,7 @@ import (
 	"github.com/scanoss/scanoss.cc/backend/entities"
 	internal_test "github.com/scanoss/scanoss.cc/internal"
 	"github.com/scanoss/scanoss.cc/internal/config"
+	"github.com/scanoss/scanoss.cc/internal/scanossclient"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -183,5 +184,13 @@ func TestScanossApiServiceImpl(t *testing.T) {
 		assert.ErrorIs(t, err, errAPIKeyNotConfigured)
 		_, err = NewScanossApiServiceImpl().GetLicensesByPurl(entities.ComponentRequest{Purl: "pkg:npm/x"})
 		assert.ErrorIs(t, err, errAPIKeyNotConfigured)
+	})
+
+	t.Run("OSSKB URL fails before any request", func(t *testing.T) {
+		_ = config.GetInstance().SetApiUrl("https://api.osskb.org")
+		_, err := NewScanossApiServiceImpl().SearchComponents(entities.ComponentSearchRequest{Search: "engine"})
+		assert.ErrorIs(t, err, scanossclient.ErrOSSKBUnsupported)
+		_, err = NewScanossApiServiceImpl().GetLicensesByPurl(entities.ComponentRequest{Purl: "pkg:npm/x"})
+		assert.ErrorIs(t, err, scanossclient.ErrOSSKBUnsupported)
 	})
 }

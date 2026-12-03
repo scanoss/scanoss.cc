@@ -38,6 +38,7 @@ func NewScanCmd(scanService service.ScanService) *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cmd.SilenceUsage = true
+			cmd.SilenceErrors = true // main prints the returned error
 			return scanService.Scan(scanArgs(cmd, args[0]))
 		},
 	}

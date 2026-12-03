@@ -167,6 +167,9 @@ func (s *ScanServiceSdkImpl) run(ctx context.Context, args []string, console sca
 	if err != nil {
 		return err
 	}
+	if err := scanossclient.ValidateAPIURL(config.GetInstance().GetApiUrl()); err != nil {
+		return err
+	}
 	if config.GetInstance().GetApiToken() == "" {
 		return errScanKeyNotFound
 	}

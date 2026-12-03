@@ -29,6 +29,7 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/scanoss/scanoss.cc/internal/config"
+	"github.com/scanoss/scanoss.cc/internal/scanossclient"
 	"github.com/spf13/cobra"
 )
 
@@ -53,6 +54,10 @@ var configureCmd = &cobra.Command{
 		}
 
 		if apiUrl != "" {
+			if err := scanossclient.ValidateAPIURL(apiUrl); err != nil {
+				log.Error().Err(err).Msg("Unsupported API URL")
+				os.Exit(1)
+			}
 			if err := cfg.SetApiUrl(apiUrl); err != nil {
 				log.Error().Err(err).Msg("Error saving API URL")
 				os.Exit(1)

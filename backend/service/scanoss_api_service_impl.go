@@ -56,6 +56,9 @@ func (s *ScanossApiServiceImpl) SetContext(ctx context.Context) {
 
 // client is built per call so a key or URL changed in the settings dialog applies immediately.
 func (s *ScanossApiServiceImpl) client() (*scanoss.Client, error) {
+	if err := scanossclient.ValidateAPIURL(config.GetInstance().GetApiUrl()); err != nil {
+		return nil, err
+	}
 	if config.GetInstance().GetApiToken() == "" {
 		return nil, errAPIKeyNotConfigured
 	}

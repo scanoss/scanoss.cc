@@ -104,6 +104,8 @@ github.com/scanoss/scanoss.api-sdk v0.31.0 h1:bQGD9w0cRnoSL9Zf2UjULs5Nr8OnJ9xr9e
 github.com/scanoss/scanoss.api-sdk v0.31.0/go.mod h1:+NvJCBBPVCd1gMgMfNYEigYG0uxr/GKosF+uaxzLtR4=
 github.com/scanoss/scanoss.go v0.20.0 h1:HnuB11CCDunENx7JOh2KQ+kmjrSlC57QX5FSmL9/6Z0=
 github.com/scanoss/scanoss.go v0.20.0/go.mod h1:kuEre8YBT3VeYfqL7R/DxGEVvTDkgx+5WJP09BV7TYI=
+github.com/scanoss/snippets-classifier v0.2.0 h1:GU0dMPWZ7ilGOYBCKsTlNPP3T7DVc0eq9Qf9cFUbvxo=
+github.com/scanoss/snippets-classifier v0.2.0/go.mod h1:7Tv4u7c/KVJBf6z/i4zSVIls3pALdzp+78BuCMO3Hs0=
 github.com/spdx/tools-golang v0.5.7 h1:+sWcKGnhwp3vLdMqPcLdA6QK679vd86cK9hQWH3AwCg=
 github.com/spdx/tools-golang v0.5.7/go.mod h1:jg7w0LOpoNAw6OxKEzCoqPC2GCTj45LyTlVmXubDsYw=
 github.com/spf13/afero v1.15.0 h1:b/YBCLWAJdFWJTN9cLhiXXcD7mzKn9Dm86dNnfyQw1I=

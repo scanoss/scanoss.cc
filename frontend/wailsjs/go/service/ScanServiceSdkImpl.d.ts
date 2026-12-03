@@ -5,13 +5,7 @@ import {context} from '../models';
 
 export function AbortScan():Promise<void>;
 
-export function CheckDependencies():Promise<void>;
-
-export function GetDefaultScanArgs():Promise<Array<string>>;
-
 export function GetScanArgs():Promise<Array<entities.ScanArgDef>>;
-
-export function GetSensitiveDefaultScanArgs():Promise<Array<string>>;
 
 export function Scan(arg1:Array<string>):Promise<void>;
 

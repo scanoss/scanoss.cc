@@ -95,7 +95,7 @@ func run() error {
 	resultService := service.NewResultServiceImpl(resultRepository, resultMapper)
 	scanossSettingsService := service.NewScanossSettingsServiceImpl(scanossSettingsRepository)
 	licenseService := service.NewLicenseServiceImpl(licenseRepository, scanossApiService)
-	scanService := service.NewScanServicePythonImpl()
+	scanService := service.NewScanServiceSdkImpl()
 	treeService := service.NewTreeServiceImpl(resultService, scanossSettingsRepository)
 
 	// Create application with options

@@ -51,7 +51,6 @@ const (
 	DEFAULT_CONFIG_FILE_TYPE      = "json"
 	ROOT_FOLDER                   = "."
 	SCANOSS_HIDDEN_FOLDER         = ".scanoss"
-	SCANOSS_PREMIUM_API_URL       = "https://api.scanoss.com"
 )
 
 // DefaultAPIURL Build-time overridable default. Can be set with:

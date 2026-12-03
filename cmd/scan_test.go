@@ -26,147 +26,69 @@
 package cmd_test
 
 import (
-	"errors"
-	"reflect"
-	"sort"
 	"testing"
 
 	"github.com/scanoss/scanoss.cc/backend/service/mocks"
 	"github.com/scanoss/scanoss.cc/cmd"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 )
 
 func TestScanCommand(t *testing.T) {
-	t.Run("successful scan folder with flags", func(t *testing.T) {
-		mockService := mocks.NewMockScanService(t)
+	passes := []struct {
+		name string
+		args []string
+		want []string
+	}{
+		{
+			name: "folder only",
+			args: []string{"/test/path"},
+			want: []string{"--", "/test/path"},
+		},
+		{
+			name: "folder with flags",
+			args: []string{"/test/path", "--output=results.json", "-T", "4", "--timeout", "30", "--retry=0"},
+			want: []string{"--output=results.json", "--threads=4", "--timeout=30", "--retry=0", "--", "/test/path"},
+		},
+		{
+			name: "boolean flags",
+			args: []string{"/test/path", "--skip-settings-file", "-d"},
+			want: []string{"--skip-settings-file=true", "--debug=true", "--", "/test/path"},
+		},
+		{
+			name: "folder that looks like a flag",
+			args: []string{"--", "-odd-folder"},
+			want: []string{"--", "-odd-folder"},
+		},
+	}
+	for _, tc := range passes {
+		t.Run(tc.name, func(t *testing.T) {
+			mockService := mocks.NewMockScanService(t)
+			mockService.EXPECT().Scan(tc.want).Return(nil)
 
-		mockService.EXPECT().CheckDependencies().Return(nil)
-		// We need to sort the arguments to match the ones we set below
-		mockService.EXPECT().Scan(mock.MatchedBy(func(args []string) bool {
-			expectedArgs := []string{
-				"/test/path",
-				"--quiet",
-				"--output", "results.json",
-				"--threads", "10",
-				"--format", "json",
-			}
-			sort.Strings(args)
-			sort.Strings(expectedArgs)
-			return reflect.DeepEqual(args, expectedArgs)
-		})).Return(nil)
-
-		cmd := cmd.NewScanCmd(mockService)
-		cmd.SetArgs([]string{
-			"/test/path",
-			"--output=results.json",
-			"--threads=10",
-			"--format=json",
+			c := cmd.NewScanCmd(mockService)
+			c.SetArgs(tc.args)
+			assert.NoError(t, c.Execute())
 		})
+	}
 
-		err := cmd.Execute()
-
-		assert.NoError(t, err)
-	})
-
-	t.Run("successful scan with only scan path", func(t *testing.T) {
-		mockService := mocks.NewMockScanService(t)
-		mockService.EXPECT().CheckDependencies().Return(nil)
-		mockService.EXPECT().Scan(mock.MatchedBy(func(args []string) bool {
-			expectedArgs := []string{
-				"/test/path",
-				"--quiet",
-			}
-			sort.Strings(args)
-			sort.Strings(expectedArgs)
-			return reflect.DeepEqual(args, expectedArgs)
-		})).Return(nil)
-
-		cmd := cmd.NewScanCmd(mockService)
-		cmd.SetArgs([]string{"/test/path"})
-
-		err := cmd.Execute()
-		assert.NoError(t, err)
-	})
-
-	t.Run("successful scan with file list", func(t *testing.T) {
-		mockService := mocks.NewMockScanService(t)
-		mockService.EXPECT().CheckDependencies().Return(nil)
-		mockService.EXPECT().Scan(mock.MatchedBy(func(args []string) bool {
-			expectedArgs := []string{
-				"--files", "file1.go,file2.go",
-				"--quiet",
-			}
-			sort.Strings(args)
-			sort.Strings(expectedArgs)
-			return reflect.DeepEqual(args, expectedArgs)
-		})).Return(nil)
-
-		cmd := cmd.NewScanCmd(mockService)
-		cmd.SetArgs([]string{
-			"--files", "file1.go,file2.go",
+	fails := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"no folder", []string{"--threads=4"}, "accepts 1 arg(s), received 0"},
+		{"two folders", []string{"/a", "/b"}, "accepts 1 arg(s), received 2"},
+		{"invalid flag value", []string{"/test/path", "--threads", "invalid"}, "invalid argument"},
+		{"flag the legacy scanner had", []string{"/test/path", "--format", "json"}, "unknown flag: --format"},
+	}
+	for _, tc := range fails {
+		t.Run(tc.name, func(t *testing.T) {
+			c := cmd.NewScanCmd(mocks.NewMockScanService(t))
+			c.SetArgs(tc.args)
+			c.SilenceUsage = true
+			c.SilenceErrors = true
+			err := c.Execute()
+			assert.ErrorContains(t, err, tc.want)
 		})
-
-		err := cmd.Execute()
-		assert.NoError(t, err)
-	})
-
-	t.Run("fails with invalid flag value", func(t *testing.T) {
-		mockService := mocks.NewMockScanService(t)
-
-		cmd := cmd.NewScanCmd(mockService)
-		cmd.SetArgs([]string{
-			"/test/path",
-			"--threads", "invalid",
-		})
-
-		err := cmd.Execute()
-		assert.Error(t, err)
-		assert.Contains(t, err.Error(), "invalid argument")
-	})
-
-	t.Run("handles multiple boolean flags", func(t *testing.T) {
-		mockService := mocks.NewMockScanService(t)
-		mockService.EXPECT().CheckDependencies().Return(nil)
-		mockService.EXPECT().Scan(mock.MatchedBy(func(args []string) bool {
-			expectedArgs := []string{
-				"/test/path",
-				"--quiet",
-				"--dependencies",
-				"--debug",
-				"--trace",
-			}
-			sort.Strings(args)
-			sort.Strings(expectedArgs)
-			return reflect.DeepEqual(args, expectedArgs)
-		})).Return(nil)
-
-		cmd := cmd.NewScanCmd(mockService)
-		cmd.SetArgs([]string{
-			"/test/path",
-			"--dependencies",
-			"--debug",
-			"--trace",
-		})
-
-		err := cmd.Execute()
-		assert.NoError(t, err)
-	})
-
-	t.Run("fails when dependency check fails", func(t *testing.T) {
-		mockService := mocks.NewMockScanService(t)
-		mockService.EXPECT().CheckDependencies().Return(
-			errors.New("dependency check failed"),
-		)
-		mockService.EXPECT().Scan(mock.Anything).Maybe()
-
-		cmd := cmd.NewScanCmd(mockService)
-		cmd.SetArgs([]string{
-			"/test/path",
-		})
-
-		err := cmd.Execute()
-		assert.Error(t, err)
-		assert.Contains(t, err.Error(), "dependency check failed")
-	})
+	}
 }

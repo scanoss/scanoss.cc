@@ -151,11 +151,24 @@ jobs:
           echo "ZIP_SHA256=$SHA256" >> $GITHUB_ENV
           echo "ZIP SHA256: $SHA256"
 
+      # Public repositories cannot use actions from the private scanoss/actions
+      # repository, so these two steps inline its github-app-token action.
+      - name: Read GitHub App credentials from Bitwarden
+        uses: bitwarden/sm-action@v3.0.1
+        with:
+          access_token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          cloud_region: eu
+          secrets: |
+            6bec4daa-f722-44b2-8240-b4c700aa5ab0 > AUTOMATION_APP_CLIENT_ID
+            f8e1ba4a-08fd-40d0-8dcc-b4c700abc213 > AUTOMATION_APP_PRIVATE_KEY
+
       - name: Generate GitHub App Token
-        uses: scanoss/actions/github-app-token@v1
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
-          bws-access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          app-id: ${{ env.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ env.AUTOMATION_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
           repositories: homebrew-dist
 
       - name: Checkout Homebrew Tap

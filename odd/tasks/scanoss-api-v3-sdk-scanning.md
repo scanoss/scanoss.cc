@@ -24,8 +24,8 @@
 
 ## Tasks
 
-- [ ] T1. Add SDK dependency, `internal/scanossclient` (client from config, URL normalisation), default URL to api.scanoss.com.
-- [ ] T2. Results reader: detect raw v3 inventory, convert to `[]entities.Result` (pure function, table tests); legacy path untouched.
+- [x] T1. Add SDK dependency, `internal/scanossclient` (client from config, URL normalisation), default URL to api.scanoss.com.
+- [x] T2. Results reader: detect raw v3 inventory, convert to `[]entities.Result` (pure function, table tests); legacy path untouched.
 - [ ] T3. API service and file repository on SDK v3 (search, licenses, file contents), mapped onto existing DTOs.
 - [ ] T4. Scan service on `scanpipeline.Run`: args parsed via the `ScanArguments` table, progress → events, abort via context; delete Python impl; wire main.go, cmd/scan.go, frontend binding.
 - [ ] T5. Docs (README, CHANGELOG) and end-to-end verification (`go vet`, `go test`, `wails build` or `go build`, frontend typecheck).
@@ -39,4 +39,5 @@
 
 ## Progress
 
-(updated per task)
+- T1 commit 0362144. `go test ./internal/scanossclient/` ok (TestNormalizeAPIURL).
+- T2 commit 7294966. `go test ./backend/repository/...` ok (TestIsRawInventory, TestResultsFromInventory*, TestParseScanResults). v3 `declared` license maps to legacy `component_declared` so license ordering keeps working.

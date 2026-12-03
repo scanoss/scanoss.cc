@@ -56,7 +56,7 @@ const (
 
 // DefaultAPIURL Build-time overridable default. Can be set with:
 // go build -ldflags "-X 'github.com/scanoss/scanoss.cc/internal/config.DefaultAPIURL=https://...'"
-var DefaultAPIURL = "https://api.osskb.org"
+var DefaultAPIURL = "https://api.scanoss.com"
 
 type Config struct {
 	apiToken             string

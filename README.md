@@ -117,7 +117,7 @@ For complete uninstall instructions for all platforms, see [INSTALLATION.md](INS
 | **scan-root**  | Scanned folder                                                              | $WORKDIR |
 | **input**      | Path to results.json file of the scanned project                            | $WORKDIR/.scanoss/results.json |
 | **config**     | Path to configuration file                                                  | $HOME/.scanoss/scanoss-cc-settings.json |
-| **apiUrl**     | SCANOSS API URL                                                             | https://api.osskb.org |
+| **apiUrl**     | SCANOSS API URL                                                             | https://api.scanoss.com |
 | **key**        | SCANOSS API Key token (not required for default OSSKB URL)                  | - |
 | **debug**      | Enable debug mode                                                           | false |
 

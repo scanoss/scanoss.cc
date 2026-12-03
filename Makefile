@@ -6,7 +6,7 @@ SCRIPTS_DIR = scripts
 FRONTEND_DIR = frontend
 ASSETS_DIR = assets
 APP_BUNDLE = "$(BUILD_DIR)/bin/$(APP_NAME).app"
-DEFAULT_API_URL = "https://api.osskb.org"
+DEFAULT_API_URL = "https://api.scanoss.com"
 
 # HELP
 # This will output the help for each task

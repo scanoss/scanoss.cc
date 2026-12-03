@@ -1,0 +1,25 @@
+$ scanoss-cc configure --apiUrl https://api.osskb.org
+2026-12-03T18:06:46+01:00 ERR Unsupported API URL error="OSSKB (osskb.org) does not support the SCANOSS v3 API (API URL: https://api.osskb.org). Set a v3 API URL and key with `scanoss-cc configure --apiUrl https://api.scanoss.com --key <key>`"
+exit=1
+
+$ SCANOSS_SCAN_URL=https://api.osskb.org scanoss-cc scan .
+error: OSSKB (osskb.org) does not support the SCANOSS v3 API (API URL: https://api.osskb.org). Set a v3 API URL and key with `scanoss-cc configure --apiUrl https://api.scanoss.com --key <key>`
+exit=1
+
+$ scanoss-cc scan . --identify sbom.json   # scanoss-py-only flag
+Error: unknown flag: --identify
+Usage:
+  scanoss-cc scan <scanDirPath> [flags]
+
+Flags:
+  -d, --debug                Enable debug messages
+  -h, --help                 help for scan
+  -o, --output string        Output result file (default: .scanoss/results.json in the scan root)
+  -R, --retry int            Retry limit for API communication (0 disables retries) (default 5)
+      --settings string      Settings file to use for scanning (default: scanoss.json in the scan root)
+      --skip-settings-file   Skip the settings file (scanoss.json) even if it exists
+  -T, --threads int          Number of threads used to fingerprint files (default 10)
+  -M, --timeout int          Timeout (in seconds) for each API request (default 120)
+
+error: unknown flag: --identify
+exit=1

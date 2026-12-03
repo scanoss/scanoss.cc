@@ -1,0 +1,18 @@
+$ env PATH=/empty python3 --version
+env: ‘python3’: No such file or directory
+
+$ env PATH=/empty SCANOSS_API_KEY=*** SCANOSS_SCAN_URL=<fake v3 server> scanoss-cc scan .
+Scanning <tmp>/proj
+No settings file applied
+collect: completed (2/2)
+fingerprint: running (1/2)
+fingerprint: completed (2/2)
+upload: running (1/1)
+scan: completed (100/100)
+licenses: running (0/1)
+Results written to <tmp>/proj/.scanoss/results.json
+exit=0
+
+$ jq ".schema_version, .components[] | {purl, licenses, evidence: [.evidence[] | {path, match_type, input_line_ranges, match_index}]}" .scanoss/results.json
+"2.1"
+{"purl":"pkg:github/madler/zlib","licenses":[{"id":"Zlib","acknowledgement":"declared"}],"evidence":[{"path":"src/inflate.c","match_type":"snippet","input_line_ranges":[{"start_line":2,"end_line":6}],"match_index":0},{"path":"src/zutil.h","match_type":"file","input_line_ranges":null,"match_index":0}]}

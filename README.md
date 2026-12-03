@@ -142,7 +142,7 @@ SCANOSS_API_KEY=<key> scanoss-cc scan . --debug
 
 ### Scanning
 
-`scanoss-cc scan` and the scan dialog run the scan in-process with the [SCANOSS Go SDK](https://github.com/scanoss/scanoss.go) against the SCANOSS v3 API. Python and `scanoss-py` are not needed. The API URL and key come from the Code Compare configuration (`scanoss-cc configure`, or the `SCANOSS_SCAN_URL` and `SCANOSS_API_KEY` environment variables). Run `scanoss-cc scan --help` for the supported flags.
+`scanoss-cc scan` and the scan dialog run the scan in-process with the [SCANOSS Go SDK](https://github.com/scanoss/scanoss.go) against the SCANOSS v3 API. Python and `scanoss-py` are not needed. The API URL and key come from the Code Compare configuration (`scanoss-cc configure`, or the `SCANOSS_SCAN_URL` and `SCANOSS_API_KEY` environment variables). Run `scanoss-cc scan --help` for the supported flags. OSSKB (`api.osskb.org`) does not serve the v3 API and is rejected; use `https://api.scanoss.com` (or your own v3 endpoint) with an API key.
 
 Results are written in the v3 inventory format. Code Compare also still opens `results.json` files produced by `scanoss-py`.
 
